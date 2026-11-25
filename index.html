@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Báo cáo PTM thuê bao KHCN - MobiFone Hà Nội</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#10233d;background:linear-gradient(160deg,#eef4fb,#f7f9fc);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:380px;background:#fff;border:1px solid #dde5ef;border-radius:14px;padding:28px 24px;box-shadow:0 6px 24px rgba(16,56,110,.08)}
+.lg{width:44px;height:44px;border-radius:12px;background:#0b5cad;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+h1{font-size:17px;margin:0 0 4px}p.sub{margin:0 0 18px;color:#5a6b80;font-size:13px;line-height:1.45}
+label.f{display:block;font-size:12px;color:#5a6b80;margin:0 0 6px}
+input.t{width:100%;border:1px solid #c9d5e3;border-radius:9px;padding:11px 12px;font:inherit;font-size:15px;outline:0}
+input.t:focus{border-color:#0b5cad;box-shadow:0 0 0 3px rgba(11,92,173,.15)}
+input.otp{letter-spacing:8px;font-size:22px;text-align:center;font-weight:600}
+.rm{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px;color:#33465c}
+button.go{width:100%;margin-top:14px;padding:11px;border:0;border-radius:9px;background:#0b5cad;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:wait}
+button.lk{background:none;border:0;color:#0b5cad;font:inherit;font-size:13px;cursor:pointer;padding:0;margin-top:12px}
+.msg{font-size:13px;min-height:18px;margin-top:10px;line-height:1.4}.msg.er{color:#c0322b}.msg.ok{color:#1d7a46}
+.hide{display:none}.ld{text-align:center;color:#5a6b80}
+.sp{width:28px;height:28px;border:3px solid #dde5ef;border-top-color:#0b5cad;border-radius:50%;animation:r 1s linear infinite;margin:0 auto 12px}@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="vLoad" class="ld"><div class="sp"></div>Đang kiểm tra phiên đăng nhập…</div>
+
+  <div id="vEmail" class="hide">
+    <div class="lg" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h1>Báo cáo PTM thuê bao KHCN</h1>
+    <p class="sub">MobiFone Hà Nội · Phòng KDVT<br>Nhập email được cấp quyền để nhận mã xác thực.</p>
+    <form id="fEmail">
+      <label class="f" for="email">Email</label>
+      <input class="t" id="email" type="email" placeholder="ten@mobifone.vn" autocomplete="email" required>
+      <button class="go" id="bGui" type="submit">Gửi mã xác thực</button>
+      <div class="msg" id="m1" role="alert"></div>
+    </form>
+  </div>
+
+  <div id="vOtp" class="hide">
+    <h1>Nhập mã xác thực</h1>
+    <p class="sub" id="otpSub">Mã gồm 6 chữ số đã được gửi về email của anh/chị.</p>
+    <form id="fOtp">
+      <label class="f" for="otp">Mã OTP</label>
+      <input class="t otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <label class="rm"><input type="checkbox" id="nho"> Ghi nhớ trên máy này 7 ngày</label>
+      <button class="go" id="bXt" type="submit">Xác thực và xem báo cáo</button>
+      <div class="msg" id="m2" role="alert"></div>
+    </form>
+    <button class="lk" id="bLai" type="button">← Đổi email / gửi lại mã</button>
+  </div>
+</div>
+
+<script>
+(function(){
+const API = 'https://script.google.com/macros/s/AKfycbwD-9ZqZwHwMGM9b_aBjTTApIKunRGpOWpRPG1CfY4Vb96MB-oUnZ1p3PuYgLjuPPEEAg/exec';
+async function goi(body) {
+  const res = await fetch(API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' });
+  if (!res.ok) throw new Error('Máy chủ trả lỗi ' + res.status);
+  return res.json();
+}
+const K = 'dbkhcn_token';
+const $ = id => document.getElementById(id);
+const show = v => ['vLoad','vEmail','vOtp'].forEach(x => $(x).classList.toggle('hide', x !== v));
+const msg = (el, t, ok) => { $(el).textContent = t || ''; $(el).className = 'msg ' + (ok ? 'ok' : 'er'); };
+const store = { get(){ try { return localStorage.getItem(K); } catch(e){ return null; } },
+                set(v){ try { localStorage.setItem(K, v); } catch(e){} },
+                del(){ try { localStorage.removeItem(K); } catch(e){} } };
+let token = null;
+
+function moBaoCao(tk, fromLogin) {
+  show('vLoad'); $('vLoad').lastChild.textContent = 'Đang tải báo cáo…';
+  goi({ a: 'tai', token: tk }).then(r => {
+    if (!r || !r.ok) { store.del(); token = null; show('vEmail'); if (r && r.msg) msg('m1', r.msg); else if (!fromLogin) msg('m1', ''); return; }
+    const nut = '<button id="dbLogout" onclick="window.__dbOut&&window.__dbOut()" style="position:fixed;left:12px;bottom:12px;z-index:9999;border:1px solid #c9d5e3;background:#fff;color:#33465c;border-radius:18px;padding:6px 12px;font:12px sans-serif;cursor:pointer;opacity:.85">Đăng xuất</button>';
+    let html = r.html.replace(/<\/body>/i, nut + '</body>');
+    window.__dbOut = () => { try { localStorage.removeItem(K); } catch (e) {} goi({ a: 'out', token: tk }).catch(() => {}).then(() => { store.del(); location.reload(); }); };
+    document.open(); document.write(html); document.close();
+  }).catch(e => { show('vEmail'); msg('m1', 'Không tải được báo cáo: ' + e.message); });
+}
+
+$('fEmail').onsubmit = ev => {
+  ev.preventDefault(); const em = $('email').value.trim(); $('bGui').disabled = true; msg('m1', '');
+  goi({ a: 'gui', email: em }).then(r => {
+    $('bGui').disabled = false;
+    if (!r.ok) { msg('m1', r.msg); return; }
+    $('otpSub').textContent = r.msg; $('otp').value = ''; msg('m2', ''); show('vOtp'); $('otp').focus();
+  }).catch(e => { $('bGui').disabled = false; msg('m1', 'Lỗi kết nối: ' + e.message); });
+};
+
+$('fOtp').onsubmit = ev => {
+  ev.preventDefault(); $('bXt').disabled = true; msg('m2', '');
+  goi({ a: 'xt', email: $('email').value.trim(), ma: $('otp').value, nho: $('nho').checked }).then(r => {
+    $('bXt').disabled = false;
+    if (!r.ok) { msg('m2', r.msg); return; }
+    token = r.token; if ($('nho').checked) store.set(r.token);
+    moBaoCao(r.token, true);
+  }).catch(e => { $('bXt').disabled = false; msg('m2', 'Lỗi kết nối: ' + e.message); });
+};
+
+$('bLai').onclick = () => { show('vEmail'); msg('m1', ''); };
+$('otp').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); };
+
+const saved = store.get();
+if (saved) moBaoCao(saved, false); else show('vEmail');
+})();
+</script>
+</body>
+</html>
