@@ -63,21 +63,31 @@ async function goi(body) {
   return res.json();
 }
 const K = 'dbkhcn_token';
+const SLOGAN = ["Mỗi thuê bao mới là một niềm tin được trao – hãy giữ trọn niềm tin ấy.", "Khách hàng hài lòng là thước đo đẹp nhất của mỗi ngày làm việc.", "Làm hết sức, chơi hết mình – về đích cùng đồng đội.", "Con số hôm nay là nền móng cho kết quả ngày mai.", "Không có mục tiêu nào quá xa với một tập thể đồng lòng.", "Đi nhanh thì đi một mình, đi xa thì đi cùng nhau.", "Mỗi cuộc gặp khách hàng là một cơ hội, đừng bỏ lỡ.", "Chất lượng phục vụ tạo nên khác biệt – MobiFone luôn khác biệt.", "Kết nối giá trị, khơi dậy tiềm năng.", "Hôm nay tốt hơn hôm qua, ngày mai tốt hơn hôm nay.", "Thành công không đến từ may mắn, mà từ từng việc nhỏ làm đến nơi đến chốn.", "Bán hàng là phục vụ – phục vụ tận tâm thì doanh số sẽ đến.", "Dữ liệu dẫn đường, hành động quyết định.", "Một bước tiến nhỏ mỗi ngày, một chặng đường lớn mỗi tháng.", "Đồng lòng một hướng, vững bước về đích.", "Kế hoạch tốt mới chỉ là một nửa, nửa còn lại là thực thi quyết liệt.", "Nụ cười của khách hàng là động lực của chúng ta.", "Hãy để mỗi điểm bán là một điểm sáng của MobiFone.", "Khó khăn là để vượt qua, chỉ tiêu là để chinh phục.", "Tận tâm với khách hàng, trách nhiệm với công việc.", "Đừng đếm ngày trôi qua, hãy làm cho mỗi ngày đều đáng giá.", "Sức mạnh của đội nằm ở từng thành viên, sức mạnh của mỗi người nằm ở cả đội.", "Chủ động hôm nay, dẫn đầu ngày mai.", "Mỗi thuê bao giữ được là một thành công không kém thuê bao mới.", "Thị trường không chờ ai – hãy đi trước một bước.", "Làm đúng ngay từ đầu, làm tốt đến cuối cùng.", "Lắng nghe khách hàng là cách nhanh nhất để bán được hàng.", "Nhiệt huyết hôm nay, thành quả ngày mai.", "Cùng nhau, chúng ta làm được nhiều hơn chúng ta nghĩ.", "Mục tiêu rõ ràng, hành động kiên trì, kết quả xứng đáng.", "Phủ sóng mọi phường xã, phục vụ mọi khách hàng.", "Không có việc nhỏ, chỉ có những người làm việc lớn từ việc nhỏ.", "Đổi mới để phát triển, sáng tạo để dẫn đầu.", "Hãy biến mỗi con số trên báo cáo thành câu chuyện thành công.", "Kiên trì là chìa khóa mở mọi cánh cửa khách hàng.", "Mỗi ngày một khách hàng mới, mỗi tháng một kỷ lục mới.", "Uy tín xây bằng năm tháng, giữ bằng từng việc làm.", "Tinh thần MobiFone: nhanh, chuẩn, tận tâm.", "Cơ hội luôn dành cho người chuẩn bị tốt nhất.", "Về đích sớm, vượt kế hoạch – cả đội cùng cố gắng!"];
 const $ = id => document.getElementById(id);
 const show = v => ['vLoad','vEmail','vOtp'].forEach(x => $(x).classList.toggle('hide', x !== v));
 const msg = (el, t, ok) => { $(el).textContent = t || ''; $(el).className = 'msg ' + (ok ? 'ok' : 'er'); };
 const store = { get(){ try { return localStorage.getItem(K); } catch(e){ return null; } },
                 set(v){ try { localStorage.setItem(K, v); } catch(e){} },
-                del(){ try { localStorage.removeItem(K); } catch(e){} } };
+                del(){ try { localStorage.removeItem(K); localStorage.removeItem(K + '_ten'); } catch(e){} },
+                ten(v){ try { if (v === undefined) return localStorage.getItem(K + '_ten') || sessionStorage.getItem(K + '_ten'); localStorage.setItem(K + '_ten', v); sessionStorage.setItem(K + '_ten', v); } catch(e){ return null; } } };
 let token = null;
 
 function moBaoCao(tk, fromLogin) {
   show('vLoad'); $('vLoad').lastChild.textContent = 'Đang tải báo cáo…';
   goi({ a: 'tai', token: tk }).then(r => {
     if (!r || !r.ok) { store.del(); token = null; show('vEmail'); if (r && r.msg) msg('m1', r.msg); else if (!fromLogin) msg('m1', ''); return; }
-    const nut = '<button id="dbLogout" onclick="window.__dbOut&&window.__dbOut()" style="position:fixed;left:12px;bottom:12px;z-index:9999;border:1px solid #c9d5e3;background:#fff;color:#33465c;border-radius:18px;padding:6px 12px;font:12px sans-serif;cursor:pointer;opacity:.85">Đăng xuất</button>';
+    const ten = (r.ten || store.ten() || '').trim();
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let iSl = Math.floor(Math.random() * SLOGAN.length);
+    try { const tr = +localStorage.getItem(K + '_sl'); if (iSl === tr) iSl = (iSl + 1) % SLOGAN.length; localStorage.setItem(K + '_sl', iSl); } catch (e) {}
+    const nut = '<div id="dbHello" style="position:fixed;left:10px;bottom:10px;z-index:9999;width:max-content;max-width:min(260px,calc(100vw - 190px));background:rgba(255,255,255,.95);border:1px solid #d6e0ec;border-radius:10px;padding:6px 10px;box-shadow:0 2px 8px rgba(16,35,61,.10);font:11.5px/1.35 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;color:#10233d">'
+      + '<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600">Chào đ/c ' + esc(ten || 'đồng nghiệp') + ',</span>'
+      + '<a id="dbLogout" href="#" onclick="window.__dbOut&&window.__dbOut();return false" style="margin-left:auto;flex:none;color:#5a6b80;font-size:11px;text-decoration:none;border:1px solid #d6e0ec;border-radius:12px;padding:1px 8px">Đăng xuất</a></div>'
+      + '<div id="dbHi" style="margin-top:2px;font-style:italic;color:#0b5cad;font-size:11px">' + esc(SLOGAN[iSl]) + '</div></div>';
     let html = r.html.replace(/<\/body>/i, nut + '</body>');
     window.__dbOut = () => { try { localStorage.removeItem(K); } catch (e) {} goi({ a: 'out', token: tk }).catch(() => {}).then(() => { store.del(); location.reload(); }); };
+    html = html.replace(/<\/body>/i, '<script>setTimeout(function(){var h=document.getElementById("dbHi");if(h){h.style.transition="opacity .6s";h.style.opacity=0;setTimeout(function(){h.remove()},700)}},20000)<\/script></body>');
     document.open(); document.write(html); document.close();
   }).catch(e => { show('vEmail'); msg('m1', 'Không tải được báo cáo: ' + e.message); });
 }
@@ -97,6 +107,7 @@ $('fOtp').onsubmit = ev => {
     $('bXt').disabled = false;
     if (!r.ok) { msg('m2', r.msg); return; }
     token = r.token; if ($('nho').checked) store.set(r.token);
+    if (r.ten) store.ten(r.ten);
     moBaoCao(r.token, true);
   }).catch(e => { $('bXt').disabled = false; msg('m2', 'Lỗi kết nối: ' + e.message); });
 };
