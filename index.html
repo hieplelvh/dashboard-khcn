@@ -85,7 +85,8 @@ function moBaoCao(tk, fromLogin) {
       + '<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600">Chào đ/c ' + esc(ten || 'đồng nghiệp') + ',</span>'
       + '<a id="dbLogout" href="#" onclick="window.__dbOut&&window.__dbOut();return false" style="margin-left:auto;flex:none;color:#5a6b80;font-size:11px;text-decoration:none;border:1px solid #d6e0ec;border-radius:12px;padding:1px 8px">Đăng xuất</a></div>'
       + '<div id="dbHi" style="margin-top:2px;font-style:italic;color:#0b5cad;font-size:11px">' + esc(SLOGAN[iSl]) + '</div></div>';
-    let html = r.html.replace(/<\/body>/i, nut + '</body>');
+    const stHello = '<style>@media (max-width:700px){#dbHello{position:relative!important;left:auto!important;bottom:auto!important;margin:8px 12px!important;width:auto!important;max-width:none!important;box-shadow:none!important;font-size:12px!important}}</style>';
+    let html = /<body[^>]*>/i.test(r.html) ? r.html.replace(/<body[^>]*>/i, m => m + stHello + nut) : r.html.replace(/<\/body>/i, stHello + nut + '</body>');
     window.__dbOut = () => { try { localStorage.removeItem(K); } catch (e) {} goi({ a: 'out', token: tk }).catch(() => {}).then(() => { store.del(); location.reload(); }); };
     html = html.replace(/<\/body>/i, '<script>setTimeout(function(){var h=document.getElementById("dbHi");if(h){h.style.transition="opacity .6s";h.style.opacity=0;setTimeout(function(){h.remove()},700)}},20000)<\/script></body>');
     document.open(); document.write(html); document.close();
